@@ -30,6 +30,7 @@
 | [US-007](US-007-nastroyki-interfeysa-i-statistiki.md) | Настройка интерфейса и статистики | FE-2, FE-3, FE-6 | must | предложено |
 | [US-008](US-008-statistika-partii.md) | Статистика партии | FE-3 | should | предложено |
 | [US-009](US-009-podskazka.md) | Подсказка | FE-6 | should | предложено |
+| [US-010](US-010-spravka.md) | Справка | FE-7 | should | предложено |
 
 ## Шаблон user story
 
