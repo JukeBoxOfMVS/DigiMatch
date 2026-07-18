@@ -20,7 +20,21 @@
 | [docs/adr/](docs/adr/) | Architecture Decision Records — журнал принятых решений |
 | [docs/04-sessions/](docs/04-sessions/) | Журнал сессий: резюме рабочих встреч заказчика и Claude |
 | [docs/05-ideas.md](docs/05-ideas.md) | Реестр спонтанно возникающих идей |
+| [docs/06-mvp-plan.md](docs/06-mvp-plan.md) | План реализации MVP по этапам |
 | [CHANGELOG.md](CHANGELOG.md) | История значимых изменений проекта |
+
+## Приложение
+
+Код приложения — в каталоге [app/](app/) ([ADR-0005](docs/adr/0005-quasar-cli-typescript.md)):
+Quasar CLI (Vite) + TypeScript + Pinia. Команды выполняются из `app/`:
+
+```bash
+npm run dev        # dev-сервер
+npm run build      # production-сборка
+npm run test       # юнит-тесты (Vitest)
+npm run lint       # Prettier + ESLint
+npm run typecheck  # проверка типов (vue-tsc)
+```
 
 ## Соглашения
 
