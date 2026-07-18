@@ -24,12 +24,12 @@
 
 | ID | Название | Возможность | Приоритет | Статус |
 |----|----------|-------------|-----------|--------|
-| [US-001](US-001-nachat-novuyu-partiyu.md) | Начать новую партию | FE-1 | must | в работе |
-| [US-002](US-002-vycherknut-paru.md) | Вычеркнуть пару цифр | FE-1 | must | в работе |
-| [US-003](US-003-dopisyvanie-tsifr.md) | Дописывание цифр | FE-1 | must | в работе |
+| [US-001](US-001-nachat-novuyu-partiyu.md) | Начать новую партию | FE-1 | must | реализовано |
+| [US-002](US-002-vycherknut-paru.md) | Вычеркнуть пару цифр | FE-1 | must | реализовано |
+| [US-003](US-003-dopisyvanie-tsifr.md) | Дописывание цифр | FE-1 | must | реализовано |
 | [US-004](US-004-iskhod-partii.md) | Исход партии | FE-1 | must | в работе |
-| [US-005](US-005-nastroyki-pravil.md) | Настройка правил игры | FE-2 | must | утверждено |
-| [US-006](US-006-profili-nastroek.md) | Профили настроек | FE-2 | must | утверждено |
+| [US-005](US-005-nastroyki-pravil.md) | Настройка правил игры | FE-2 | must | в работе |
+| [US-006](US-006-profili-nastroek.md) | Профили настроек | FE-2 | must | в работе |
 | [US-007](US-007-nastroyki-interfeysa-i-statistiki.md) | Настройка интерфейса и статистики | FE-2, FE-3, FE-6 | must | утверждено |
 | [US-008](US-008-statistika-partii.md) | Статистика партии | FE-3 | should | утверждено |
 | [US-009](US-009-podskazka.md) | Подсказка | FE-6 | should | утверждено |

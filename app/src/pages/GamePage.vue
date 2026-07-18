@@ -2,7 +2,22 @@
   <q-page class="column items-center q-pa-md q-gutter-md">
     <div class="row items-center q-gutter-sm">
       <q-btn color="primary" label="Новая партия" @click="onNewGame" />
+      <!-- BR-OPT-3: кнопка «Дописать» видна только в ручном режиме -->
+      <q-btn
+        v-if="store.game.rules.refillMode === 'manual'"
+        outline
+        color="primary"
+        label="Дописать"
+        :disable="!store.refillAvailable"
+        @click="store.manualRefill()"
+      />
+      <q-btn round flat icon="settings" aria-label="Настройки" @click="settingsOpen = true" />
     </div>
+
+    <!-- BR-OPT-4: счётчик дописываний при включённом лимите -->
+    <q-chip v-if="store.game.rules.refillLimit !== null" outline square>
+      Дописываний: {{ store.game.refillsUsed }} из {{ store.game.rules.refillLimit }}
+    </q-chip>
 
     <game-board
       :cells="store.cells"
@@ -56,6 +71,9 @@
         </q-card-actions>
       </q-card>
     </q-dialog>
+
+    <!-- US-005: настройки правил (вкладка «Интерфейс» — этап 4) -->
+    <settings-dialog v-model="settingsOpen" />
   </q-page>
 </template>
 
@@ -63,10 +81,12 @@
 import { computed, ref } from 'vue';
 
 import GameBoard from '@/components/GameBoard.vue';
+import SettingsDialog from '@/components/SettingsDialog.vue';
 import { useGameStore } from '@/stores/game';
 
 const store = useGameStore();
 const confirmNew = ref(false);
+const settingsOpen = ref(false);
 
 /** Партию с хотя бы одним ходом есть смысл защищать предупреждением (US-001). */
 const gameInProgress = computed(() => store.status === 'playing' && store.game.moves > 0);
