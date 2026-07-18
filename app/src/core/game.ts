@@ -4,10 +4,13 @@ import { defaultRules } from './types';
 import type { GameState, RulesConfig } from './types';
 
 /**
- * Предохранитель автодописывания: если подряд столько дописываний не дали
- * ни одного хода, дальнейшие бессмысленны (вырожденный тупик — BR-9).
+ * Максимум пробных дописываний при проверке, способно ли дописывание создать
+ * ход (BR-9). Набор горизонтальных соседств стабилизируется после первого
+ * дописывания, а сочетания по вертикали/диагоналям в дописанной области
+ * циклически повторяются; шести проб достаточно, чтобы перебрать все
+ * возможные сочетания при любой длине остатка.
  */
-const MAX_AUTO_REFILLS_PER_SETTLE = 9;
+const MAX_PROBE_REFILLS = 6;
 
 /** Новая партия (BR-1); правила по умолчанию — классические. */
 export function createGame(rules: Partial<RulesConfig> = {}): GameState {
@@ -55,9 +58,26 @@ export function remainingCanPair(state: GameState): boolean {
   return digits.some((d, x) => digits.some((e, y) => x !== y && digitsCanPair(d, e)));
 }
 
-/** BR-9: вырожденный тупик — ходов нет и невычеркнутые цифры не образуют пару по BR-2. */
+/**
+ * Сколько дописываний нужно, чтобы появился ход (проверка на копии
+ * состояния, реальное поле не растёт); null — не поможет ни одно:
+ * вырожденный тупик (BR-9). Тупик возможен в двух видах: цифры в принципе
+ * не образуют пар по BR-2, либо пары возможны, но повторяющийся рисунок
+ * остатка никогда не даст им соседства (например, остаток «2 5 2 5»).
+ */
+export function refillsUntilMove(state: GameState): number | null {
+  if (!remainingCanPair(state)) return null;
+  let probe = state;
+  for (let k = 1; k <= MAX_PROBE_REFILLS; k++) {
+    probe = { ...probe, cells: refillCells(probe.cells) };
+    if (hasMoves(probe)) return k;
+  }
+  return null;
+}
+
+/** BR-9: вырожденный тупик — ходов нет и никакое дописывание не создаст ход. */
 export function isDeadEnd(state: GameState): boolean {
-  return state.status === 'playing' && !hasMoves(state) && !remainingCanPair(state);
+  return state.status === 'playing' && !hasMoves(state) && refillsUntilMove(state) === null;
 }
 
 /** BR-9: завершение партии в вырожденном тупике по согласию игрока — статус «не решена». */
@@ -77,11 +97,15 @@ export function settle(state: GameState): GameState {
     return { ...state, status: 'solved' }; // BR-5
   }
   let s = state;
-  if (s.rules.refillMode === 'auto') {
-    let guard = MAX_AUTO_REFILLS_PER_SETTLE;
-    while (!hasMoves(s) && canRefill(s) && remainingCanPair(s) && guard > 0) {
-      s = applyRefill(s);
-      guard -= 1;
+  if (s.rules.refillMode === 'auto' && !hasMoves(s)) {
+    // Дописываем ровно столько раз, сколько нужно для появления хода,
+    // в пределах лимита (BR-OPT-4). В вырожденном тупике (BR-9) не
+    // дописываем вовсе — поле не растёт впустую.
+    const needed = refillsUntilMove(s);
+    if (needed !== null) {
+      for (let k = 0; k < needed && canRefill(s); k++) {
+        s = applyRefill(s);
+      }
     }
   }
   if (!hasMoves(s) && !canRefill(s)) {
