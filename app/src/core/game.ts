@@ -5,7 +5,7 @@ import type { GameState, RulesConfig } from './types';
 
 /**
  * Предохранитель автодописывания: если подряд столько дописываний не дали
- * ни одного хода, дальнейшие бессмысленны (вырожденный тупик — OQ-14).
+ * ни одного хода, дальнейшие бессмысленны (вырожденный тупик — BR-9).
  */
 const MAX_AUTO_REFILLS_PER_SETTLE = 9;
 
@@ -48,11 +48,24 @@ export function makeMove(state: GameState, i: number, j: number): GameState {
 
 /**
  * Могут ли невычеркнутые цифры в принципе образовать пару по BR-2 (без учёта
- * соседства). Если нет — никакие дописывания не создадут ход (OQ-14).
+ * соседства). Если нет — никакие дописывания не создадут ход (BR-9).
  */
 export function remainingCanPair(state: GameState): boolean {
   const digits = state.cells.filter((c) => !c.crossed).map((c) => c.digit);
   return digits.some((d, x) => digits.some((e, y) => x !== y && digitsCanPair(d, e)));
+}
+
+/** BR-9: вырожденный тупик — ходов нет и невычеркнутые цифры не образуют пару по BR-2. */
+export function isDeadEnd(state: GameState): boolean {
+  return state.status === 'playing' && !hasMoves(state) && !remainingCanPair(state);
+}
+
+/** BR-9: завершение партии в вырожденном тупике по согласию игрока — статус «не решена». */
+export function endDeadEnd(state: GameState): GameState {
+  if (!isDeadEnd(state)) {
+    throw new Error('Партия не в вырожденном тупике');
+  }
+  return { ...state, status: 'unsolved' };
 }
 
 /**

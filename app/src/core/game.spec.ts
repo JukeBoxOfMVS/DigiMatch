@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { FIELD_WIDTH } from './board';
-import { canRefill, createGame, makeMove, refill, remainingCanPair, settle } from './game';
+import {
+  canRefill,
+  createGame,
+  endDeadEnd,
+  isDeadEnd,
+  makeMove,
+  refill,
+  remainingCanPair,
+  settle,
+} from './game';
 import { hasMoves } from './moves';
 import { defaultRules } from './types';
 import type { GameState, RulesConfig } from './types';
@@ -110,7 +119,7 @@ describe('BR-OPT-4 и BR-6/BR-7: лимит дописываний и исход
   });
 });
 
-describe('settle: автодописывание и вырожденный тупик (OQ-14)', () => {
+describe('settle: автодописывание и вырожденный тупик (BR-9)', () => {
   it('в авто-режиме дописывает, пока не появится ход', () => {
     const s = state(['252']); // пары «2,2» мешает невычеркнутая «5»
     const next = settle(s);
@@ -135,7 +144,22 @@ describe('settle: автодописывание и вырожденный ту�
     const s = state(['23']); // 2 и 3: не равны, сумма не 10 — дописывание бессмысленно
     const next = settle(s);
     expect(next.refillsUsed).toBe(0);
-    expect(next.status).toBe('playing'); // поведение обсуждается в OQ-14
+    expect(next.status).toBe('playing'); // завершение — по согласию игрока (BR-9)
+  });
+
+  it('isDeadEnd: распознаёт тупик и не срабатывает при наличии ходов или пар', () => {
+    expect(isDeadEnd(state(['23']))).toBe(true);
+    expect(isDeadEnd(state(['252']))).toBe(false); // пара «2,2» возможна
+    expect(isDeadEnd(state(['191']))).toBe(false); // есть ход
+  });
+
+  it('endDeadEnd: по согласию игрока партия завершается со статусом «не решена»', () => {
+    const next = endDeadEnd(state(['23']));
+    expect(next.status).toBe('unsolved');
+  });
+
+  it('endDeadEnd: вне тупика бросает ошибку', () => {
+    expect(() => endDeadEnd(state(['191']))).toThrow();
   });
 });
 
